@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tomasi SokoLink - Buy, Sell & Advertise in Kenya</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial;background:#f6f6f6;color:#222}
+header{background:#000;color:#fff;padding:16px;text-align:center;position:sticky;top:0;z-index:10}
+header h1{margin:0;color:#FFD700;font-size:28px} header p{margin:4px 0 0;color:#ddd}
+.ad-banner{background:#FFD700;color:#000;text-align:center;padding:10px;font-weight:bold;font-size:14px}
+.ad-banner a{color:#000}
+.search-bar{padding:12px;background:#fff;display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:88px;z-index:9}
+.search-bar input,.search-bar select{padding:12px;border:1px solid #ddd;border-radius:20px;flex:1;min-width:120px}
+.btn{background:#25D366;color:#fff;border:none;padding:12px 18px;border-radius:25px;font-weight:bold;cursor:pointer;width:100%;font-size:15px}
+.btn-black{background:#000;color:#FFD700} .btn-gold{background:#FFD700;color:#000}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:12px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #0001;position:relative}
+.card img{width:100%;height:170px;object-fit:cover}
+.card-body{padding:10px} .card-body h3{margin:0 0 4px;font-size:15px}
+.price{color:#0a7a2f;font-weight:bold;font-size:16px} .loc{font-size:12px;color:#777}
+.badge{position:absolute;top:8px;left:8px;background:#FFD700;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:bold}
+.badge-boost{background:#ff3b30;color:#fff}
+.section{background:#fff;margin:12px;padding:16px;border-radius:12px}
+.section h2{margin-top:0} input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
+.paybox{background:#000;color:#fff;padding:15px;border-radius:10px;text-align:center;margin-top:10px}
+.paybox b{color:#FFD700} footer{text-align:center;padding:20px;color:#777;font-size:13px}
+.tabs{display:flex;gap:8px;padding:0 12px} .tabs button{flex:1;padding:12px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;background:#ddd}
+.tabs button.active{background:#000;color:#FFD700}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🛒 TOMASI SOKOLINK</h1>
+<p>Buy • Sell • Advertise | Thika • Nairobi • Kenya</p>
+</header>
+
+<div class="ad-banner">🔥 ADVERTISE HERE - KSh 1,000 / Week - WhatsApp 0706824462 to Book This Space</div>
+
+<div class="tabs">
+<button id="tabBuy" class="active" onclick="showTab('buy')">🛍️ Buy</button>
+<button id="tabSell" onclick="showTab('sell')">➕ Sell Item</button>
+<button id="tabAds" onclick="showTab('ads')">📢 Advertise</button>
+</div>
+
+<!-- BUY -->
+<div id="buy">
+<div class="search-bar">
+<input id="searchInput" placeholder="Search: hoodie, phone, sofa..." oninput="render()">
+<select id="catFilter" onchange="render()">
+<option value="">All Categories</option>
+<option>Fashion</option><option>Phones & Electronics</option>
+<option>Home & Furniture</option><option>Beauty & Hair</option>
+<option>Food & Cakes</option><option>Services</option>
+</select>
+<select id="locFilter" onchange="render()">
+<option value="">All Kenya</option><option>Thika</option><option>Nairobi</option><option>Kayole</option><option>Matopeni</option><option>Juja</option><option>Ruiru</option>
+</select>
+</div>
+<div class="grid" id="listings"></div>
+</div>
+
+<!-- SELL -->
+<div id="sell" class="hidden">
+<div class="section">
+<h2>➕ Post Your Item - FREE</h2>
+<p>Anyone can sell. Fill this, buyer will WhatsApp you directly.</p>
+<input id="pTitle" placeholder="What are you selling? e.g. Classic Kids Hoodie">
+<input id="pPrice" type="number" placeholder="Price KSh e.g. 1500">
+<select id="pCat"><option>Fashion</option><option>Phones & Electronics</option><option>Home & Furniture</option><option>Beauty & Hair</option><option>Food & Cakes</option><option>Services</option></select>
+<select id="pLoc"><option>Thika</option><option>Nairobi</option><option>Kayole</option><option>Matopeni</option><option>Juja</option><option>Ruiru</option><option>Other</option></select>
+<input id="pPhone" placeholder="Your WhatsApp Number e.g. 0706824462">
+<input id="pImg" placeholder="Photo Link (or leave blank - will use default)">
+<textarea id="pDesc" placeholder="Describe it... size, colour, condition"></textarea>
+<label><input type="checkbox" id="pBoost" style="width:auto"> 🔥 BOOST IT - KSh 100 / 3 Days - Appear on TOP</label>
+<button class="btn btn-black" onclick="postItem()">Post Item Now →</button>
+<div id="boostPay" class="paybox hidden">
+<h3 style="margin:0">LIPA NA M-PESA - BOOST</h3>
+<p><b>Till:</b> 0706824462<br><b>Amount:</b> KSh 100<br>Send then WhatsApp screenshot to 0706824462</p>
+<button class="btn" onclick="window.open('https://wa.me/254706824462?text=Hi Tomasi, I paid 100 for BOOST on SokoLink','_blank')">I Have Paid - Send Screenshot</button>
+</div>
+<p style="font-size:12px;color:#777">By posting you agree: No stolen goods, no scams. Admin can remove fake listings.</p>
+</div>
+</div>
+
+<!-- ADVERTISE -->
+<div id="ads" class="hidden">
+<div class="section">
+<h2>📢 Advertise Your Business</h2>
+<div style="background:#FFD700;padding:15px;border-radius:10px">
+<b>1. BOOST LISTING - KSh 100 / 3 Days</b><br>Your item stays on top of search
+</div><br>
+<div style="background:#000;color:#fff;padding:15px;border-radius:10px">
+<b style="color:#FFD700">2. FEATURED SHOP - KSh 500 / Month</b><br>Your shop on homepage + Verified Badge ✅
+</div><br>
+<div style="background:#25D366;color:#fff;padding:15px;border-radius:10px">
+<b>3. HOMEPAGE BANNER - KSh 1,000 / Week</b><br>Everyone sees your banner first
+</div>
+<div class="paybox">
+<h3 style="margin:0">LIPA NA M-PESA</h3>
+<p><b>Till:</b> 0706824462<br><b>Paybill:</b> 100400 <b>Acc:</b> GREATT</p>
+<button class="btn" onclick="window.open('https://wa.me/254706824462?text=Hi Tomasi, I want to ADVERTISE on SokoLink','_blank')">Book Advert on WhatsApp</button>
+</div>
+</div>
+</div>
+
+<footer>© 2026 Tomasi SokoLink - Thika, Kenya<br>WhatsApp 0706824462 | menyathomas00@gmail.com<br>Built by Thomas Menya</footer>
+
+<script>
+let items = JSON.parse(localStorage.getItem('sokolink_items')||'null') || [
+{title:"Classic Kids Hoodie - Navy",price:1500,cat:"Fashion",loc:"Thika",phone:"254706824462",img:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=400",desc:"Kids hoodie, all colours, sizes 2-12yrs",boost:true},
+{title:"Nondescripts Rugby Hoodie - Black",price:2500,cat:"Fashion",loc:"Nairobi",phone:"254706824462",img:"https://images.unsplash.com/photo-1509942774463-acf339cf87d5?w=400",desc:"Black, White lion, NONDES on sleeve",boost:true},
+{title:"iPhone 11 - 128GB",price:28000,cat:"Phones & Electronics",loc:"Nairobi",phone:"254700000000",img:"https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400",desc:"Clean, battery 89%, with charger",boost:false},
+{title:"3 Seater Sofa - Grey",price:18000,cat:"Home & Furniture",loc:"Juja",phone:"254700000001",img:"https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400",desc:"Neatly used, Juja pickup",boost:false},
+{title:"Braiding + Wig Install",price:1500,cat:"Beauty & Hair",loc:"Kayole",phone:"254700000002",img:"https://images.unsplash.com/photo-1562322140-8baeececf3df?w=400",desc:"House call available, Matopeni / Kayole",boost:false},
+{title:"Birthday Cake 1kg",price:1800,cat:"Food & Cakes",loc:"Thika",phone:"254700000003",img:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400",desc:"Vanilla / Chocolate, order 1 day before",boost:false},
+];
+
+function showTab(t){
+['buy','sell','ads'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==t));
+['tabBuy','tabSell','tabAds'].forEach((id,i)=>document.getElementById(id).classList.toggle('active',['buy','sell','ads'][i]===t));
+}
+document.getElementById('pBoost').addEventListener('change',e=>{
+document.getElementById('boostPay').classList.toggle('hidden',!e.target.checked);
+});
+function render(){
+let q=document.getElementById('searchInput').value.toLowerCase();
+let c=document.getElementById('catFilter').value;
+let l=document.getElementById('locFilter').value;
+let filtered=items.filter(i=>(!q||i.title.toLowerCase().includes(q))&&(!c||i.cat===c)&&(!l||i.loc===l));
+filtered.sort((a,b)=>(b.boost?1:0)-(a.boost?1:0));
+document.getElementById('listings').innerHTML=filtered.map(i=>`
+<div class="card">
+${i.boost?'<span class="badge badge-boost">🔥 BOOSTED</span>':'<span class="badge">'+i.cat+'</span>'}
+<img src="${i.img}">
+<div class="card-body"><h3>${i.title}</h3><div class="price">KSh ${i.price.toLocaleString()}</div><div class="loc">📍 ${i.loc} • ${i.cat}</div><p style="font-size:12px">${i.desc}</p>
+<button class="btn" onclick="window.open('https://wa.me/${i.phone}?text=Hi, I saw ${encodeURIComponent(i.title)} on Tomasi SokoLink - Is it available?','_blank')">WhatsApp Seller</button>
+</div></div>`).join('')||'<p style="padding:20px">No items found. Be the first to post!</p>';
+}
+function postItem(){
+let title=document.getElementById('pTitle').value, price=document.getElementById('pPrice').value;
+if(!title||!price) return alert('Add title + price');
+let phone=document.getElementById('pPhone').value.replace(/^0/,'254').replace(/\D/g,'');
+items.unshift({title,price:Number(price),cat:document.getElementById('pCat').value,loc:document.getElementById('pLoc').value,phone:phone||'254706824462',img:document.getElementById('pImg').value||'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400',desc:document.getElementById('pDesc').value||'',boost:document.getElementById('pBoost').checked});
+localStorage.setItem('sokolink_items',JSON.stringify(items));
+alert('✅ Posted! Buyers will WhatsApp you now.');
+showTab('buy'); render();
+}
+render();
+</script>
+</body>
+</html>
