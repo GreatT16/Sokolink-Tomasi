@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tomasi SokoLink - ERP Admin</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial;background:#f1f1f1}
+header{background:#000;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;color:#FFD700;font-size:20px}
+.tabs{display:flex;gap:8px;padding:12px;background:#fff;overflow-x:auto}
+.tabs button{padding:10px 16px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;background:#eee;white-space:nowrap}
+.tabs button.active{background:#000;color:#FFD700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:12px}
+.kpi{background:#fff;padding:16px;border-radius:12px;text-align:center;box-shadow:0 2px 8px #0001}
+.kpi b{font-size:24px;display:block} .kpi span{color:#777;font-size:12px}
+.section{background:#fff;margin:12px;padding:16px;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{padding:10px;border-bottom:1px solid #eee;text-align:left}
+input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
+.btn{padding:9px 14px;border:none;border-radius:20px;font-weight:bold;cursor:pointer}
+.btn-green{background:#25D366;color:#fff} .btn-black{background:#000;color:#FFD700} .btn-red{background:#ff3b30;color:#fff} .btn-gold{background:#FFD700}
+.hidden{display:none} .badge{padding:4px 8px;border-radius:20px;font-size:11px;font-weight:bold} .paid{background:#d4ffd4} .pending{background:#ffe9a8} .boost{background:#ffd4d4}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🛒 SOKOLINK ERP</h1>
+<span>Admin: Thomas • Thika</span>
+</header>
+
+<div class="tabs">
+<button class="active" onclick="show('dash',this)">📊 Dashboard</button>
+<button onclick="show('listings',this)">🛍️ Listings</button>
+<button onclick="show('sellers',this)">👥 Sellers</button>
+<button onclick="show('payments',this)">💰 Payments</button>
+<button onclick="show('ads',this)">📢 Ads</button>
+<button onclick="show('stock',this)">📦 My Stock</button>
+<button onclick="show('add',this)">➕ Add Listing</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dash">
+<div class="grid">
+<div class="kpi"><b id="kList">0</b><span>Total Listings</span></div>
+<div class="kpi"><b id="kSell">0</b><span>Total Sellers</span></div>
+<div class="kpi"><b id="kBoost">0</b><span>Boosted Items</span></div>
+<div class="kpi"><b id="kMoney">KSh 0</b><span>Total Boost / Ads Money</span></div>
+</div>
+<div class="section"><h3>📈 Today - Quick Actions</h3>
+<button class="btn btn-green" onclick="show('add',document.querySelectorAll('.tabs button')[6])">+ Add Your Hoodie</button>
+<button class="btn btn-black" onclick="window.open('https://wa.me/254706824462?text=Hi, I want to advertise on SokoLink','_blank')">WhatsApp Advertiser</button>
+<button class="btn btn-gold" onclick="exportCSV()">⬇ Export to Excel</button>
+<p style="font-size:12px;color:#777">Tip: Approve listings every morning. Delete fake / stolen goods immediately.</p>
+</div>
+<div class="section"><h3>🔥 Top Boosted - Needs Attention</h3><div id="topBoost"></div></div>
+</div>
+
+<!-- LISTINGS -->
+<div id="listings" class="hidden">
+<div class="section">
+<h3>🛍️ All Listings - Approve / Boost / Delete</h3>
+<input id="searchL" placeholder="Search listing..." oninput="renderAll()">
+<table><thead><tr><th>Item</th><th>Price</th><th>Seller</th><th>Status</th><th>Action</th></tr></thead><tbody id="listBody"></tbody></table>
+</div>
+</div>
+
+<!-- SELLERS -->
+<div id="sellers" class="hidden">
+<div class="section"><h3>👥 Sellers</h3>
+<table><thead><tr><th>Name / Shop</th><th>Phone</th><th>Location</th><th>Items</th><th>Action</th></tr></thead><tbody id="sellerBody"></tbody></table>
+</div>
+</div>
+
+<!-- PAYMENTS -->
+<div id="payments" class="hidden">
+<div class="section"><h3>💰 M-Pesa Payments</h3>
+<p>Till: <b>0706824462</b> | Paybill: <b>100400</b> Acc: <b>GREATT</b></p>
+<input id="payName" placeholder="Seller Name">
+<select id="payType"><option>Boost - KSh 100 / 3 Days</option><option>Featured Shop - KSh 500 / Month</option><option>Banner Ad - KSh 1,000 / Week</option></select>
+<input id="payCode" placeholder="M-Pesa Code e.g. QK123ABC">
+<input id="payAmt" type="number" placeholder="Amount KSh">
+<button class="btn btn-black" onclick="addPayment()" style="width:100%">+ Record Payment</button>
+<br><br><table><thead><tr><th>Seller</th><th>Type</th><th>Amount</th><th>Code</th><th>Status</th></tr></thead><tbody id="payBody"></tbody></table>
+</div>
+</div>
+
+<!-- ADS -->
+<div id="ads" class="hidden">
+<div class="section"><h3>📢 Adverts</h3>
+<input id="adName" placeholder="Business Name e.g. Classic Kids">
+<input id="adDays" type="number" placeholder="Days e.g. 7">
+<button class="btn btn-gold" onclick="addAd()" style="width:100%">+ Add Advert</button>
+<br><br><div id="adList"></div>
+</div>
+</div>
+
+<!-- STOCK -->
+<div id="stock" class="hidden">
+<div class="section"><h3>📦 My Stock - Hoodies</h3>
+<table><thead><tr><th>Product</th><th>Colour</th><th>Size</th><th>Qty</th><th>Price</th><th>Action</th></tr></thead><tbody id="stockBody"></tbody></table>
+<input id="sName" placeholder="Product e.g. Classic Kids Hoodie">
+<input id="sColour" placeholder="Colour e.g. Black">
+<input id="sSize" placeholder="Size e.g. 8-10yrs">
+<input id="sQty" type="number" placeholder="Qty">
+<input id="sPrice" type="number" placeholder="Price KSh">
+<button class="btn btn-green" onclick="addStock()" style="width:100%">+ Add Stock</button>
+</div>
+</div>
+
+<!-- ADD -->
+<div id="add" class="hidden">
+<div class="section"><h3>➕ Add Listing (Admin)</h3>
+<input id="aTitle" placeholder="Title e.g. Nondies Hoodie Black">
+<input id="aPrice" type="number" placeholder="Price KSh">
+<input id="aSeller" placeholder="Seller Name">
+<input id="aPhone" placeholder="Phone 070...">
+<input id="aLoc" placeholder="Location e.g. Thika">
+<label><input type="checkbox" id="aBoost" style="width:auto"> Boosted?</label>
+<button class="btn btn-black" onclick="addListing()" style="width:100%">Post Listing</button>
+</div>
+</div>
+
+<script>
+let listings = JSON.parse(localStorage.getItem('erp_listings')||'null') || [
+{title:"Classic Kids Hoodie - Navy",price:1500,seller:"Tomasi",phone:"254706824462",loc:"Thika",boost:true,status:"Approved"},
+{title:"Nondies Hoodie - Black",price:2500,seller:"Tomasi",phone:"254706824462",loc:"Nairobi",boost:true,status:"Approved"},
+{title:"iPhone 11",price:28000,seller:"Kevin",phone:"254700000000",loc:"Nairobi",boost:false,status:"Pending"},
+];
+let sellers = JSON.parse(localStorage.getItem('erp_sellers')||'null') || [
+{name:"Tomasi - Classic Kids",phone:"254706824462",loc:"Thika",items:2},
+{name:"Kevin Phones",phone:"254700000000",loc:"Nairobi",items:1},
+];
+let payments = JSON.parse(localStorage.getItem('erp_payments')||'[]');
+let ads = JSON.parse(localStorage.getItem('erp_ads')||'[]');
+let stock = JSON.parse(localStorage.getItem('erp_stock')||'null') || [
+{product:"Classic Kids Hoodie",colour:"Navy",size:"6-8yrs",qty:12,price:1500},
+{product:"Classic Kids Hoodie",colour:"Pink",size:"4-6yrs",qty:8,price:1500},
+{product:"Nondies Hoodie",colour:"Black",size:"L",qty:10,price:2500},
+{product:"Nondies Hoodie",colour:"Red",size:"M",qty:6,price:2500},
+];
+function save(){localStorage.setItem('erp_listings',JSON.stringify(listings));localStorage.setItem('erp_sellers',JSON.stringify(sellers));localStorage.setItem('erp_payments',JSON.stringify(payments));localStorage.setItem('erp_ads',JSON.stringify(ads));localStorage.setItem('erp_stock',JSON.stringify(stock));renderAll();}
+function show(id,btn){['dash','listings','sellers','payments','ads','stock','add'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+function renderAll(){
+document.getElementById('kList').textContent=listings.length;
+document.getElementById('kSell').textContent=sellers.length;
+document.getElementById('kBoost').textContent=listings.filter(l=>l.boost).length;
+let total=payments.reduce((s,p)=>s+(+p.amt||0),0);
+document.getElementById('kMoney').textContent='KSh '+total.toLocaleString();
+let q=(document.getElementById('searchL')?.value||'').toLowerCase();
+document.getElementById('listBody').innerHTML=listings.filter(l=>l.title.toLowerCase().includes(q)).map((l,i)=>`<tr><td><b>${l.title}</b><br><small>${l.loc}</small></td><td>KSh ${l.price.toLocaleString()}</td><td>${l.seller}<br><small>${l.phone}</small></td><td><span class="badge ${l.boost?'boost':''}">${l.status} ${l.boost?'🔥':''}</span></td><td><button class="btn btn-green" onclick="toggleBoost(${i})">Boost</button> <button class="btn btn-red" onclick="delListing(${i})">Delete</button></td></tr>`).join('');
+document.getElementById('sellerBody').innerHTML=sellers.map((s,i)=>`<tr><td><b>${s.name}</b></td><td>${s.phone}</td><td>${s.loc}</td><td>${s.items}</td><td><button class="btn btn-green" onclick="window.open('https://wa.me/${s.phone}','_blank')">WhatsApp</button></td></tr>`).join('');
+document.getElementById('payBody').innerHTML=payments.map(p=>`<tr><td>${p.name}</td><td>${p.type}</td><td>KSh ${p.amt}</td><td>${p.code}</td><td><span class="badge paid">Paid</span></td></tr>`).join('')||'<tr><td colspan=5>No payments yet</td></tr>';
+document.getElementById('adList').innerHTML=ads.map((a,i)=>`<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin-bottom:8px"><b>${a.name}</b> - ${a.days} days <button class="btn btn-red" onclick="ads.splice(${i},1);save()">Remove</button></div>`).join('')||'No ads yet';
+document.getElementById('stockBody').innerHTML=stock.map((s,i)=>`<tr><td>${s.product}</td><td>${s.colour}</td><td>${s.size}</td><td>${s.qty}</td><td>KSh ${s.price}</td><td><button class="btn btn-red" onclick="stock.splice(${i},1);save()">Delete</button></td></tr>`).join('');
+document.getElementById('topBoost').innerHTML=listings.filter(l=>l.boost).map(l=>`🔥 ${l.title} - KSh ${l.price} - ${l.seller}`).join('<br>')||'No boosted items';
+}
+function addListing(){let t=document.getElementById('aTitle').value,p=document.getElementById('aPrice').value;if(!t||!p)return alert('Add title + price');listings.unshift({title:t,price:+p,seller:document.getElementById('aSeller').value||'Tomasi',phone:document.getElementById('aPhone').value||'254706824462',loc:document.getElementById('aLoc').value||'Thika',boost:document.getElementById('aBoost').checked,status:"Approved"});save();alert('Listed!');show('listings',document.querySelectorAll('.tabs button')[1]);}
+function toggleBoost(i){listings[i].boost=!listings[i].boost;listings[i].status="Approved";save();}
+function delListing(i){if(confirm('Delete?')){listings.splice(i,1);save();}}
+function addPayment(){let n=document.getElementById('payName').value,c=document.getElementById('payCode').value,a=document.getElementById('payAmt').value;if(!n||!a)return alert('Add name + amount');payments.unshift({name:n,type:document.getElementById('payType').value,amt:+a,code:c||'N/A'});save();alert('Payment recorded');}
+function addAd(){let n=document.getElementById('adName').value,d=document.getElementById('adDays').value;if(!n)return alert('Add name');ads.push({name:n,days:d||7});save();}
+function addStock(){let p=document.getElementById('sName').value;if(!p)return alert('Add product');stock.push({product:p,colour:document.getElementById('sColour').value,size:document.getElementById('sSize').value,qty:+document.getElementById('sQty').value||0,price:+document.getElementById('sPrice').value||0});save();}
+function exportCSV(){let csv="Title,Price,Seller,Phone,Location,Boost\n"+listings.map(l=>`${l.title},${l.price},${l.seller},${l.phone},${l.loc},${l.boost}`).join("\n");let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='sokolink-erp.csv';a.click();}
+renderAll();
+</script>
+</body>
+</html>
